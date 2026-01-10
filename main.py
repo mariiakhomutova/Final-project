@@ -4,7 +4,7 @@ from random import choice
 from PIL import Image, ImageTk
 from words import english_wordle_list, english_words_valid
 
-#Логика
+#проверка слова через бинарный поиск
 
 def word_validation(word_list, word):
     left, right = 0, len(word_list) - 1
@@ -18,18 +18,17 @@ def word_validation(word_list, word):
             right = mid - 1
     return False
 
+#выбор случайного слова
 
 def choose_word():
     return choice(english_wordle_list)
-
-#Интерфейс
 
 class Wordle2010sNostalgiaGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Wordle 2010s Edition")
 
-        #Стартовый размер, но разрешаем ресайз
+        #начальный размер с возможностью изменения
         self.root.geometry("1280x720")
         self.root.minsize(400, 300)
         self.root.resizable(True, True)
@@ -45,7 +44,7 @@ class Wordle2010sNostalgiaGUI:
             "absent": "#CBD5E0"
         }
 
-        #Фон
+        #фон
         try:
             self.bg_image_orig = Image.open("1.png").convert("RGBA")
         except FileNotFoundError:
@@ -54,17 +53,13 @@ class Wordle2010sNostalgiaGUI:
             self.root.destroy()
             return
 
-        #Стартовая версия
         self._update_bg_photo(1280, 720)
 
-        #Label с изображением
         self.bg_label = tk.Label(self.root, image=self.bg_photo)
         self.bg_label.place(x=0, y=0, relwidth=1, relheight=1)
 
-        #Переменные для предотвращения лишних ресайзов
         self._last_size = (1280, 720)
 
-        #Обработчик изменения окна
         self.root.bind("<Configure>", self._on_root_configure)
 
         self.chosen_word = choose_word()
@@ -74,7 +69,7 @@ class Wordle2010sNostalgiaGUI:
 
         self.create_widgets()
 
-    #Обновление PhotoImage под новые размеры
+    #обновление размера фона
     def _update_bg_photo(self, w, h):
         if w < 1: w = 1
         if h < 1: h = 1
@@ -92,8 +87,6 @@ class Wordle2010sNostalgiaGUI:
                 self.bg_label.image = self.bg_photo
             except Exception:
                 pass
-
-    #Виджеты
 
     def create_widgets(self):
         title_frame = tk.Frame(self.root)
@@ -113,7 +106,7 @@ class Wordle2010sNostalgiaGUI:
             fg=self.colors["accent_4"]
         ).pack()
 
-        #Сетка
+        # игровая сетка
         self.grid_frame = tk.Frame(self.root)
         self.grid_frame.pack(pady=10)
 
@@ -135,7 +128,7 @@ class Wordle2010sNostalgiaGUI:
                 row.append(lbl)
             self.cells.append(row)
 
-        #Ввод
+        #поле для ввода
         input_frame = tk.Frame(self.root)
         input_frame.pack(pady=5)
 
@@ -155,7 +148,7 @@ class Wordle2010sNostalgiaGUI:
         self.entry.pack(side=tk.LEFT)
         self.entry.bind("<Return>", lambda e: self.submit_guess())
 
-        #Кнопки
+        #панель с кнопками
         btn_frame = tk.Frame(self.root)
         btn_frame.pack(pady=10)
 
@@ -186,7 +179,7 @@ class Wordle2010sNostalgiaGUI:
             padx=20
         ).pack(side=tk.LEFT, padx=5)
 
-        #Статус
+        #статус игры
         self.status_label = tk.Label(
             self.root,
             text="New game! Enter a 5-letter English word",
@@ -194,8 +187,6 @@ class Wordle2010sNostalgiaGUI:
             fg=self.colors["text"]
         )
         self.status_label.pack()
-
-    #Логика
 
     def submit_guess(self):
         if self.game_over:
